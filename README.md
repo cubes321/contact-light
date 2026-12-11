@@ -77,6 +77,9 @@ is that JavaScript, to edit directly. Each mode keeps its own program, and the
 one on screen is the one that flies. FROM BLOCKS copies a block program into
 the code editor.
 
+The GUIDE button beside LAUNCH opens a primer on the blocks and another on
+JavaScript, with worked examples. Neither assumes you have programmed before.
+
 Your programs and best scores are saved in the browser, on your own machine.
 
 ## Screenshots
@@ -95,6 +98,11 @@ Later missions are in three dimensions. Here the lander has been released
 tumbling, and a program that ignores its spin is losing control of it.
 
 ![LM-8: a tumbling lander, with tapes for pitch, roll and heading](docs/screenshots/tumbling.png)
+
+If you have not programmed before, the built-in guide starts from nothing,
+with worked examples and what each one does when flown.
+
+![The guide open beside the editor, showing a block program and the JavaScript it makes](docs/screenshots/guide.png)
 
 A certification trial flies one program through forty scenarios. Each square
 is a flight you can open and replay; this program landed 14 and needed 36.

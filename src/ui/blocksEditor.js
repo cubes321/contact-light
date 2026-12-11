@@ -1,6 +1,6 @@
 // The blocks editor: a Blockly workspace themed to match the console.
 
-import { Blockly, generateProgram, setBlockMission, toolboxFor } from '../blocks/definitions.js';
+import { Blockly, generateProgram, setBlockMission, toolboxFor, withAllSensors } from '../blocks/definitions.js';
 
 const theme = Blockly.Theme.defineTheme('guidance-console', {
   name: 'guidance-console',
@@ -99,6 +99,40 @@ Blockly.dialog.setAlert((message, callback) => {
 
 /** The same dialog, for the page's own confirmations. */
 export const confirmDialog = (message) => ask({ message });
+
+/**
+ * A read-only picture of a block program, for the guide. The element is
+ * sized to fit the blocks. Returns { code, dispose }.
+ */
+export function createBlocksPreview(parent, saved) {
+  const scale = 0.8;
+  const pad = 10;
+  const workspace = Blockly.inject(parent, {
+    readOnly: true,
+    theme,
+    renderer: 'thrasos',
+    media: import.meta.env.BASE_URL + 'blockly-media/',
+    sounds: false,
+    trashcan: false,
+    zoom: { controls: false, wheel: false, startScale: scale },
+    move: { scrollbars: false, drag: false, wheel: false },
+  });
+  const code = withAllSensors(() => {
+    Blockly.Events.disable();
+    try {
+      Blockly.serialization.workspaces.load(saved, workspace);
+    } finally {
+      Blockly.Events.enable();
+    }
+    return generateProgram(workspace);
+  });
+  const box = workspace.getBlocksBoundingBox();
+  parent.style.width = Math.ceil((box.right - box.left) * scale + 2 * pad) + 'px';
+  parent.style.height = Math.ceil((box.bottom - box.top) * scale + 2 * pad) + 'px';
+  Blockly.svgResize(workspace);
+  workspace.translate(pad - box.left * scale, pad - box.top * scale);
+  return { code, dispose: () => workspace.dispose() };
+}
 
 /**
  * @param parent    element to mount into

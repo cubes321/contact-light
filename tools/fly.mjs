@@ -40,7 +40,7 @@ function describe(o) {
 if (mission.trial) {
   const result = flyTrial(mission, source, compileAndFly, runFlight);
   if (result.compileError) { console.log('COMPILE ERROR: ' + result.compileError); process.exit(0); }
-  result.runs.forEach((run, i) => console.log(`${String(i + 1).padStart(2)} ${describe(run.outcome)}${run.outcome.fault ? ' · ' + run.outcome.fault : ''}`));
+  result.runs.forEach((run, i) => console.log(`${String(i + 1).padStart(2)} ${describe(run.outcome)}${run.outcome.fault ? ' · PROGRAM FAULT: ' + run.outcome.fault.message : ''}`));
   const s = result.summary;
   console.log(`\n${s.landed}/${s.total} landed, ${s.needed} needed: ${s.certified ? 'CERTIFIED' : 'NOT CERTIFIED'}`);
 } else {
@@ -56,7 +56,7 @@ if (mission.trial) {
     }
   }
   for (const entry of outcome.logs.slice(0, 40)) console.log(`  [T+${n(entry.time)}] ${entry.message}`);
-  if (outcome.fault) console.log('PROGRAM FAULT: ' + outcome.fault);
-  for (const warning of outcome.warnings) console.log('WARNING: ' + warning);
+  if (outcome.fault) console.log(`PROGRAM FAULT${outcome.fault.line ? ` (line ${outcome.fault.line})` : ''} at T+${n(outcome.fault.time)}: ${outcome.fault.message}`);
+  for (const warning of outcome.warnings) console.log(`WARNING at T+${n(warning.time)}: ${warning.message}`);
   console.log(describe(outcome));
 }

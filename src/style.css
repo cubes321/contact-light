@@ -797,3 +797,195 @@ body {
     height: 380px;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Guide                                                               */
+/* ------------------------------------------------------------------ */
+
+.left {
+  position: relative;
+}
+
+.guide {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  box-shadow: 0 0 0 1px var(--green-dim), 0 0 24px rgba(0, 0, 0, 0.6);
+}
+
+.guide[hidden] {
+  display: none;
+}
+
+.left.guide-open {
+  overflow: hidden;
+}
+
+/* Nothing underneath should show through or take the keyboard. */
+.left.guide-open > :not(.guide) {
+  visibility: hidden;
+}
+
+.guide-title {
+  margin-right: 4px;
+}
+
+.guide-body {
+  flex: 1;
+  padding: 6px 16px 28px;
+  scroll-behavior: smooth;
+  outline: none;
+}
+
+.guide-page {
+  max-width: 74ch;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--green-soft);
+}
+
+.guide-page h2 {
+  margin: 10px 0 6px;
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: normal;
+  letter-spacing: 2px;
+  color: var(--green);
+}
+
+.guide-page h3 {
+  margin: 26px 0 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: normal;
+  letter-spacing: 1.5px;
+  color: var(--amber);
+  outline: none;
+  scroll-margin-top: 4px;
+}
+
+.guide-page p {
+  margin: 0 0 9px;
+}
+
+.guide-page ul {
+  margin: 0 0 9px;
+  padding-left: 20px;
+}
+
+.guide-page li {
+  margin-bottom: 5px;
+}
+
+.guide-page code {
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #0f1c14;
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.guide-contents {
+  margin: 0 0 4px;
+  padding-left: 30px;
+  color: var(--green-dim);
+}
+
+.guide-contents li {
+  margin: 0;
+}
+
+.guide-link {
+  padding: 1px 0;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--green-dim);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.guide-link:hover,
+.guide-link:focus-visible {
+  color: #fff;
+  outline: none;
+  text-decoration-color: currentColor;
+}
+
+.guide-example {
+  margin: 12px 0 4px;
+  border: 1px solid var(--line);
+  background: #07100a;
+}
+
+.guide-blocks {
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide-blocks-canvas {
+  position: relative;
+  min-height: 40px;
+}
+
+/* A picture, not an editor: the blocks in the guide cannot be picked up. */
+.guide-blocks-canvas .blocklyDraggable {
+  cursor: default;
+}
+
+.guide-caption {
+  display: block;
+  padding: 5px 10px 0;
+  font-family: var(--display);
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  color: var(--green-dim);
+}
+
+.guide-code {
+  margin: 0;
+  padding: 6px 10px 8px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--green);
+  tab-size: 2;
+}
+
+.guide-result {
+  margin: 0 !important;
+  padding: 7px 10px 8px;
+  border-top: 1px solid var(--line);
+  border-left: 3px solid var(--amber);
+  background: #0c140e;
+}
+
+.guide-result .guide-caption {
+  display: inline;
+  padding: 0;
+  color: var(--amber);
+}
+
+#guide-toggle[aria-pressed='true'] {
+  color: #06110a;
+  background: var(--green);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-body { scroll-behavior: auto; }
+}
+
+.guide-button {
+  margin-left: auto;
+  flex: none;
+}

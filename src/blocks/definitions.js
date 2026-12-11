@@ -44,6 +44,21 @@ export function setBlockMission(mission) {
   currentMission = mission;
 }
 
+/**
+ * Run something with every sensor on offer, whatever the current mission
+ * has fitted. The guide's example blocks are loaded this way, so that an
+ * example reading the velocity still says so on a mission without one.
+ */
+export function withAllSensors(work) {
+  const previous = currentMission;
+  currentMission = null;
+  try {
+    return work();
+  } finally {
+    currentMission = previous;
+  }
+}
+
 export const SENSOR_LABELS = Object.fromEntries(ALL_SENSORS.map(([label, key]) => [key, label]));
 
 export function sensorsFor(mission) {

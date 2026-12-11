@@ -59,6 +59,12 @@ const SHOTS = [
     at: 0.6,
     settle: 9000, // forty flights take a moment
   },
+  {
+    file: 'guide.png',
+    storage: async () => ({ 'llc.mission': 'm1-hover', 'llc.mode.m1-hover': 'blocks' }),
+    // No flight: open the guide and scroll to its first worked example.
+    page: `window.__llc.guide.open('blocks'); document.querySelector('.guide-body').style.scrollBehavior = 'auto'; document.getElementById('guide-blocks-1').scrollIntoView(); 'guide'`,
+  },
 ];
 
 async function reference(id) {
@@ -123,6 +129,14 @@ try {
     await evaluate(`localStorage.clear(); for (const [k, v] of Object.entries(${JSON.stringify(storage)})) localStorage.setItem(k, v); true`);
     await send('Page.navigate', { url: URL });
     await sleep(2500);
+    if (shot.page) {
+      const what = await evaluate(shot.page);
+      await sleep(1200);
+      const { data } = await send('Page.captureScreenshot', { format: 'png' });
+      writeFileSync(join(OUT, shot.file), Buffer.from(data, 'base64'));
+      console.log(`${shot.file}: ${what}`);
+      continue;
+    }
     await evaluate('window.__llc.launch(); true');
     await sleep(shot.settle ?? 2500);
     const status = await evaluate(`(async () => {

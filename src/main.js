@@ -19,6 +19,7 @@ import { createScene } from './ui/scene.js';
 import { drawChart, chartTimeAt } from './ui/charts.js';
 import { createEditor } from './ui/editor.js';
 import { createBlocksEditor, confirmDialog } from './ui/blocksEditor.js';
+import { createGuide } from './ui/guide.js';
 import { BLOCK_STARTERS } from './blocks/starters.js';
 import { compileSavedBlocks, SENSOR_LABELS } from './blocks/definitions.js';
 import { fly } from './ui/flightClient.js';
@@ -138,7 +139,18 @@ document.addEventListener('click', (event) => {
 window.addEventListener('keydown', (event) => {
   // Typing in the code editor, or in a number or name field on a block.
   const inEditor = event.target.closest?.('.cm-editor') || event.target.matches?.('input, textarea');
-  if (event.code === 'Space' && !inEditor && event.target.tagName !== 'BUTTON') {
+  // Inside the guide, Space scrolls the page being read.
+  const inGuide = event.target.closest?.('.guide');
+  // Esc closes the guide, but only when the key was not meant for something
+  // else: an editor, a field on a block, a menu or a dialog.
+  const escFree = inGuide || event.target === document.body || event.target.id === 'guide-toggle';
+  if (event.key === 'Escape' && guide.isOpen() && escFree && !document.querySelector('dialog[open]')) {
+    event.preventDefault();
+    guide.close();
+    return;
+  }
+  // While the guide is open it covers the replay, so Space must not start one.
+  if (event.code === 'Space' && !inEditor && !inGuide && !guide.isOpen() && event.target.tagName !== 'BUTTON') {
     event.preventDefault();
     togglePlay();
   }
@@ -149,7 +161,9 @@ window.addEventListener('keydown', (event) => {
 });
 
 // Debug handle for the browser console and automated checks.
-window.__llc = { state, editor, blocks, launch, setMode };
+const guide = createGuide($('guide'), $('guide-toggle'), () => state.mode);
+
+window.__llc = { state, editor, blocks, launch, setMode, guide };
 
 buildMissionTabs();
 setSpeed(1);
@@ -408,6 +422,8 @@ function renderBriefing() {
 // ---------------------------------------------------------------------
 
 async function launch() {
+  // The guide sits over the camera and tapes: get it out of the way.
+  guide.close({ refocus: false });
   if (state.launching) return;
   state.launching = true;
   $('launch').disabled = true;
