@@ -9,6 +9,13 @@ readouts, and strip-chart tapes of the whole flight that you can scrub back
 through to see where it went wrong. The CONTACT lamp lights when your program
 puts the lander down safely.
 
+![A safe touchdown on LM-5: the CONTACT lamp is lit, the tapes show the whole descent, and the program that flew it is on the right](docs/screenshots/landing.png)
+
+It is a game about control: about deciding what to do from what the
+instruments say, when the instruments are noisy, late, drifting or broken.
+Nothing in it needs more than school physics, and every mission tells you the
+idea it is built around.
+
 ## Getting started
 
 You need [Node.js](https://nodejs.org) 18 or newer (20 or newer recommended).
@@ -72,6 +79,28 @@ the code editor.
 
 Your programs and best scores are saved in the browser, on your own machine.
 
+## Screenshots
+
+Most first attempts end like this. The tapes show why: the engine came on far
+too late.
+
+![LM-1 with its starter program: loss of vehicle, impact at 10.4 metres per second](docs/screenshots/crash.png)
+
+Programs can be built from blocks, which compile to the same JavaScript you
+could type by hand.
+
+![LM-4 in the blocks editor, part-way through a flight](docs/screenshots/blocks.png)
+
+Later missions are in three dimensions. Here the lander has been released
+tumbling, and a program that ignores its spin is losing control of it.
+
+![LM-8: a tumbling lander, with tapes for pitch, roll and heading](docs/screenshots/tumbling.png)
+
+A certification trial flies one program through forty scenarios. Each square
+is a flight you can open and replay; this program landed 14 and needed 36.
+
+![CERT-G: a grid of forty flights, 14 landed, not certified](docs/screenshots/trial.png)
+
 ## What is in it
 
 **Seventeen missions**, each adding one idea:
@@ -115,6 +144,13 @@ does not certify its trial as it stands). The reference programs are in
 These measure how tolerant each mission is of different programs. They say
 nothing about how hard a mission feels to a person.
 
+### Screenshots
+
+    node tools/screenshots.mjs
+
+regenerates the pictures in `docs/screenshots/`. It needs the dev server
+running and Chrome or Edge installed, and uses a throwaway browser profile.
+
 ### Layout
 
 - `src/sim/` physics, sensors, missions, certification trials and the program
@@ -126,7 +162,7 @@ nothing about how hard a mission feels to a person.
   telemetry tape.
 - `src/ui/` plays the tape back: three.js scene, strip charts, editors.
 - `test/` the test suite and reference programs.
-- `tools/` the balance tools above.
+- `tools/` the balance and screenshot tools above.
 
 A whole flight is computed before any of it is shown. The simulation runs to
 touchdown in a web worker and hands back a tape of every reading; the page
