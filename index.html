@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact Light</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-main">CONTACT LIGHT</span>
+          <span class="brand-sub">GUIDANCE CONSOLE · STATION 4</span>
+          <span id="contact-lamp" class="lamp" role="status" aria-label="Contact light: off" title="Lights when the lander is down safely">CONTACT</span>
+        </div>
+        <nav id="missions" class="missions" aria-label="Missions"></nav>
+      </header>
+
+      <main class="console">
+        <section class="left">
+          <div class="feed">
+            <canvas id="scene"></canvas>
+            <div class="feed-overlay"></div>
+            <div class="feed-hud">
+              <span>CAM 1 · DESCENT</span>
+              <span id="hud-clock">T+000.0</span>
+            </div>
+            <div id="verdict" class="verdict" hidden>
+              <div id="verdict-title" class="verdict-title"></div>
+              <div id="verdict-detail" class="verdict-detail"></div>
+            </div>
+          </div>
+
+          <div class="readouts">
+            <div class="readout"><label>ALT · M</label><output id="r-alt">0.0</output></div>
+            <div class="readout"><label>VEL · M/S</label><output id="r-vel">0.0</output></div>
+            <div class="readout"><label>FUEL · KG</label><output id="r-fuel">0.0</output></div>
+            <div class="readout"><label>THR · %</label><output id="r-thr">0</output></div>
+          </div>
+
+          <div class="readouts readouts-tilt" id="readouts-tilt" hidden>
+            <div class="readout"><label id="l-offset">OFFSET · M</label><output id="r-offset">0.0</output></div>
+            <div class="readout"><label id="l-drift">DRIFT · M/S</label><output id="r-drift">0.0</output></div>
+            <div class="readout"><label id="l-pitch">PITCH · DEG</label><output id="r-pitch">0.0</output></div>
+          </div>
+
+          <div class="transport">
+            <button id="play" class="btn" title="Play or pause (Space)">PLAY</button>
+            <div id="speeds" class="speeds" role="group" aria-label="Playback speed"></div>
+            <input id="scrub" type="range" min="0" max="1" step="0.01" value="0" aria-label="Tape position" />
+          </div>
+
+          <div id="trial" class="trial" hidden>
+            <div class="trial-head">
+              <span id="trial-summary"></span>
+              <span id="trial-scenario" class="trial-scenario"></span>
+            </div>
+            <div id="trial-grid" class="trial-grid" role="group" aria-label="Scenarios"></div>
+          </div>
+
+          <div class="charts" id="charts"></div>
+        </section>
+
+        <section class="right">
+          <div class="panel briefing">
+            <div class="panel-head">
+              <span id="mission-title"></span>
+              <span class="head-buttons">
+                <span id="best" class="best"></span>
+                <button id="briefing-toggle" class="btn btn-small" title="Hide or show the briefing to make room for your program">HIDE</button>
+              </span>
+            </div>
+            <div id="briefing" class="panel-body"></div>
+          </div>
+
+          <div class="panel program">
+            <div class="panel-head">
+              <span>FLIGHT PROGRAM</span>
+              <div id="modes" class="modes" role="group" aria-label="How to write the program">
+                <button class="btn btn-small" data-mode="blocks" title="Build the program from blocks">BLOCKS</button>
+                <button class="btn btn-small" data-mode="code" title="Write the program as JavaScript">CODE</button>
+              </div>
+              <span class="head-buttons">
+                <button id="from-blocks" class="btn btn-small" title="Replace this code with the JavaScript your blocks compile to">FROM BLOCKS</button>
+                <button id="reset" class="btn btn-small" title="Restore this mission's starter program">RESET</button>
+              </span>
+            </div>
+            <div id="blocks" class="editor blocks"></div>
+            <div id="editor" class="editor"></div>
+          </div>
+
+          <div class="actions">
+            <button id="launch" class="btn btn-launch" title="Launch (Ctrl+Enter)">LAUNCH</button>
+            <span class="hint">Ctrl+Enter to launch · Space to pause</span>
+          </div>
+
+          <div class="panel log">
+            <div class="panel-head"><span>FLIGHT LOG</span></div>
+            <div id="log" class="panel-body log-body"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
