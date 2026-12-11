@@ -1,0 +1,17 @@
+Copyright (c) 2026 Mark Killingback. All rights reserved.
+
+This repository is published so that the game can be seen and its source
+read. No licence is granted to use, copy, modify, merge, publish, distribute,
+sublicense or sell this software or any part of it, in source or built form,
+without the prior written permission of the copyright holder.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+Third-party material
+
+The files in public/blockly-media/ are part of Blockly
+(https://github.com/google/blockly) and remain under Blockly's Apache License,
+Version 2.0. The packages named in package.json are not part of this
+repository and remain under their own licences.

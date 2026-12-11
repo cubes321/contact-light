@@ -172,3 +172,10 @@ trial scenarios at once possible.
 The program sandbox hides clocks, timers, the network and real randomness so
 that flights stay repeatable. It is not a security boundary: do not run
 programs from people you do not trust.
+
+## Licence
+
+Copyright © 2026 Mark Killingback. All rights reserved. You are welcome to
+read the source, but it is not currently licensed for reuse; see
+[LICENSE](LICENSE). The Blockly media files in `public/blockly-media/` remain
+under Blockly's Apache 2.0 licence.
