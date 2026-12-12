@@ -51,7 +51,9 @@ host.
 
 ## How to play
 
-1. Pick a mission from the tabs along the top. LM-1 is the place to start.
+1. Pick a mission from the tabs along the top. The game opens on TR-1, the
+   first of five short training drills on building a program from blocks.
+   LM-1 is the first mission proper.
 2. Read the briefing. It says what the lander has fitted, what is wrong with
    the program already in the computer, and what idea will fix it.
 3. Press LAUNCH (or Ctrl+Enter) to fly the program that is there and watch it
@@ -111,6 +113,11 @@ is a flight you can open and replay; this program landed 14 and needed 36.
 
 ## What is in it
 
+**Five training drills** (TR-1 to TR-5), a minute or two each, on a lander
+hung a few metres up: type a number, plug a sensor reading into a sum, build
+an if/else, remember a value in a variable, and read the JavaScript your
+blocks turn into. Each gives numbered steps to follow in its briefing.
+
 **Seventeen missions**, each adding one idea:
 
 | Missions | What they teach |
@@ -121,6 +128,12 @@ is a flight you can open and replay; this program landed 14 and needed 36.
 | LM-9 to LM-11 | Failing sensors: lost lock, a dead sensor, a sensor that lies |
 | LM-12 to LM-14 | Drifting gyros and dead thrusters |
 | LM-15 to LM-17 | Readings that arrive late, and readings that shake |
+
+**A reference beside the code.** In the code editor the HELP strip lists the
+readings and commands the current lander has, the fixed figures, and the
+JavaScript a flight program is most likely to need, with the block that does
+the same job where there is one. Click an entry to put it in at the cursor. (In a narrow
+window it stays shut until you press HELP.) Typing `sensors.` or `LANDER.` offers the same lists as you type.
 
 **Seven certification trials** (CERT-A to CERT-G). A trial flies one program
 through forty different scenarios, with engines that are a little stronger or
@@ -161,8 +174,8 @@ running and Chrome or Edge installed, and uses a throwaway browser profile.
 
 ### Layout
 
-- `src/sim/` physics, sensors, missions, certification trials and the program
-  sandbox. Pure JavaScript with no browser dependencies, so it also runs in
+- `src/sim/` physics, sensors, missions, training drills, certification trials
+  and the program sandbox. Pure JavaScript with no browser dependencies, so it also runs in
   Node.
 - `src/blocks/` the lander's blocks (built on Blockly), how they compile to
   JavaScript, and a block starter program for each mission.

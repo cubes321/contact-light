@@ -83,12 +83,16 @@
                 <button class="btn btn-small" data-mode="code" title="Write the program as JavaScript">CODE</button>
               </div>
               <span class="head-buttons">
+                <button id="reference-toggle" class="btn btn-small" aria-pressed="true" title="Show or hide the reference beside the code: this lander's readings and commands, and the JavaScript you are most likely to want">HELP</button>
                 <button id="from-blocks" class="btn btn-small" title="Replace this code with the JavaScript your blocks compile to">FROM BLOCKS</button>
                 <button id="reset" class="btn btn-small" title="Restore this mission's starter program">RESET</button>
               </span>
             </div>
             <div id="blocks" class="editor blocks"></div>
-            <div id="editor" class="editor"></div>
+            <div id="code-pane" class="editor code-pane">
+              <div id="editor" class="code-editor"></div>
+              <aside id="reference" class="reference" aria-label="Reference for the code editor"></aside>
+            </div>
           </div>
 
           <div class="actions">

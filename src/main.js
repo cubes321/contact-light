@@ -5,6 +5,7 @@ import './style.css';
 
 import { MISSIONS, missionById } from './sim/missions.js';
 import { TRIALS, CERTIFY_FRACTION } from './sim/trials.js';
+import { TRAINING } from './sim/training.js';
 import {
   CONTROL_DT,
   GRAVITY,
@@ -19,7 +20,8 @@ import { createScene } from './ui/scene.js';
 import { drawChart, chartTimeAt } from './ui/charts.js';
 import { createEditor } from './ui/editor.js';
 import { createBlocksEditor, confirmDialog } from './ui/blocksEditor.js';
-import { createGuide } from './ui/guide.js';
+import { createGuide, prose } from './ui/guide.js';
+import { createReference, commandsFor } from './ui/reference.js';
 import { BLOCK_STARTERS } from './blocks/starters.js';
 import { compileSavedBlocks, SENSOR_LABELS } from './blocks/definitions.js';
 import { fly } from './ui/flightClient.js';
@@ -33,7 +35,8 @@ const AMBER = '#ffb454';
 // ---------------------------------------------------------------------
 
 const state = {
-  mission: missionById(load('llc.mission')),
+  // A first visit starts on the training rig; after that, wherever it was left.
+  mission: load('llc.mission') ? missionById(load('llc.mission')) : TRAINING[0],
   flight: null, // { tape, outcome, duration, ranges, mission } once a program has flown
   trial: null, // { runs, summary, selected } after a certification trial has run
   playT: 0, // playhead, seconds into the tape
@@ -82,20 +85,29 @@ for (const button of $('modes').children) {
   button.addEventListener('click', () => setMode(button.dataset.mode));
 }
 
-$('briefing-toggle').addEventListener('click', () => {
-  const collapsed = document.querySelector('.briefing').classList.toggle('collapsed');
-  $('briefing-toggle').textContent = collapsed ? 'SHOW' : 'HIDE';
+// The reference strip beside the code. In a wide panel it starts open and
+// stays however the player last left it. In a narrow one it would squeeze
+// the code, so it stays shut until asked for, takes the editor's place while
+// open, and gets out of the way once an entry has been picked. (The width
+// is the one in style.css.)
+const narrowProgram = () => document.querySelector('.program').clientWidth <= 560;
+
+const reference = createReference($('reference'), {
+  onInsert(text) {
+    if (narrowProgram()) showReference(false);
+    editor.insert(text);
+  },
 });
 
-$('from-blocks').addEventListener('click', async () => {
-  const mission = state.mission;
-  const generated = blocks.getCode();
-  if (editor.getText() === generated) return;
-  const untouched = editor.getText() === mission.starterCode;
-  const question = 'Replace the code for ' + mission.code + ' with the JavaScript your blocks compile to?';
-  if ((untouched || (await confirmDialog(question))) && mission === state.mission) {
-    editor.setText(generated);
-  }
+function showReference(open) {
+  $('reference').hidden = !open;
+  $('reference-toggle').setAttribute('aria-pressed', String(open));
+}
+
+$('reference-toggle').addEventListener('click', () => {
+  const open = $('reference').hidden;
+  showReference(open);
+  if (!narrowProgram()) save('llc.reference', open ? 'open' : 'closed');
 });
 
 // Strip-chart canvases, rebuilt per mission: { alt, vel, thr } always, plus
@@ -186,14 +198,14 @@ Promise.race([fontsReady, new Promise((resolve) => setTimeout(resolve, 1500))]).
 function buildMissionTabs() {
   const nav = $('missions');
   nav.textContent = '';
-  for (const mission of [...MISSIONS, ...TRIALS]) {
-    if (mission === TRIALS[0]) {
+  for (const mission of [...TRAINING, ...MISSIONS, ...TRIALS]) {
+    if (mission === MISSIONS[0] || mission === TRIALS[0]) {
       const gap = document.createElement('span');
       gap.className = 'missions-gap';
       nav.append(gap);
     }
     const tab = document.createElement('button');
-    tab.className = mission.trial ? 'mission-tab trial-tab' : 'mission-tab';
+    tab.className = mission.trial ? 'mission-tab trial-tab' : mission.training ? 'mission-tab training-tab' : 'mission-tab';
     tab.dataset.id = mission.id;
     tab.addEventListener('click', () => selectMission(mission.id));
     nav.append(tab);
@@ -210,7 +222,7 @@ function refreshMissionTabs() {
     // Only the open tab spells out its name, to keep the row to one line.
     const current = mission.id === state.mission.id;
     tab.textContent = mission.code + (current ? ' ' + mission.name.toUpperCase() : '') + (done ? ' ✓' : '');
-    tab.title = mission.code + ' · ' + mission.name + (done ? (mission.trial ? ' (certified)' : ' (landed)') : '');
+    tab.title = mission.code + ' · ' + mission.name + (done ? (mission.trial ? ' (certified)' : mission.training ? ' (done)' : ' (landed)') : '');
     tab.setAttribute('aria-current', String(current));
   }
   const mission = state.mission;
@@ -264,6 +276,8 @@ function selectMission(id) {
   $('readouts-tilt').hidden = !isTilt(state.mission);
   document.querySelector('.left').classList.toggle('tilt', isTilt(state.mission));
   document.querySelector('.left').classList.toggle('three-d', is3D(state.mission));
+  // A drill's steps are read while working, so its briefing gets more room.
+  document.querySelector('.briefing').classList.toggle('roomy', Boolean(state.mission.steps));
   const threeD = is3D(state.mission);
   $('l-offset').textContent = threeD ? 'OFFSET X · Z · M' : 'OFFSET · M';
   $('l-drift').textContent = threeD ? 'DRIFT X · Z · M/S' : 'DRIFT · M/S';
@@ -279,6 +293,8 @@ function selectMission(id) {
   const mission = state.mission;
   const savedCode = load('llc.code.' + mission.id);
   editor.setText(savedCode ?? mission.starterCode);
+  editor.setMission(mission);
+  reference.render(mission);
 
   let savedBlocks = null;
   try {
@@ -291,8 +307,9 @@ function selectMission(id) {
   // Open the editor last used on this mission. Failing that, code if there
   // is hand-written code here already, else whichever was used most recently.
   const hasOwnCode = savedCode !== null && savedCode !== mission.starterCode;
-  // Trials are where blocks hand over to code, so they open in code.
-  const usual = mission.trial ? 'code' : (load('llc.mode') ?? 'blocks');
+  // Trials are where blocks hand over to code, so they open in code. The
+  // training drills teach the blocks, so they open in blocks.
+  const usual = mission.trial ? 'code' : mission.training ? 'blocks' : (load('llc.mode') ?? 'blocks');
   setMode(load('llc.mode.' + mission.id) ?? (hasOwnCode ? 'code' : usual), false);
   $('briefing').scrollTop = 0;
   refreshMissionTabs();
@@ -309,7 +326,7 @@ function setMode(mode, remember = true) {
   state.mode = mode === 'code' ? 'code' : 'blocks';
   if (remember) {
     save('llc.mode.' + mission.id, state.mode);
-    if (!mission.trial) save('llc.mode', state.mode);
+    if (!mission.trial && !mission.training) save('llc.mode', state.mode);
   }
 
   // Graduating: the first time the code editor is opened on a mission where
@@ -320,7 +337,9 @@ function setMode(mode, remember = true) {
   }
 
   $('blocks').hidden = state.mode !== 'blocks';
-  $('editor').hidden = state.mode !== 'code';
+  $('code-pane').hidden = state.mode !== 'code';
+  $('reference-toggle').hidden = state.mode !== 'code';
+  showReference(!narrowProgram() && load('llc.reference') !== 'closed');
   $('from-blocks').hidden = state.mode !== 'code';
   for (const button of $('modes').children) {
     button.setAttribute('aria-pressed', String(button.dataset.mode === state.mode));
@@ -351,9 +370,15 @@ function renderBriefing() {
   body.textContent = '';
 
   for (const text of mission.briefing) {
-    const p = document.createElement('p');
-    p.textContent = text;
-    body.append(p);
+    body.append(prose('p', text)); // `backticks` name things on screen
+  }
+
+  // Training drills say what to do, step by step.
+  if (mission.steps) {
+    const steps = document.createElement('ol');
+    steps.className = 'steps';
+    for (const text of mission.steps) steps.append(prose('li', text));
+    body.append(steps);
   }
 
   const asBlocks = state.mode === 'blocks';
@@ -368,21 +393,7 @@ function renderBriefing() {
   }
   body.append(table);
 
-  const commands = [['throttle', 'main engine, 0 (off) to 1 (full)']];
-  if (mission.attitude === 'hold') {
-    commands.push(['pitch', 'degrees to lean toward +x; the autopilot turns the lander to it (up to 75)']);
-    if (is3D(mission)) {
-      commands.push(['roll', 'degrees to lean toward +z (up to 75)']);
-      commands.push(['yaw', 'heading to turn to, in degrees; leave it out to hold 0']);
-    }
-  }
-  if (mission.attitude === 'rcs') {
-    commands.push(['rcs', `pitch thrusters, -1 to 1; changes pitch rate by up to ${LANDER.maxPitchAccel} deg/s each second`]);
-    if (is3D(mission)) {
-      commands.push(['rcsRoll', 'roll thrusters, -1 to 1']);
-      commands.push(['rcsYaw', 'yaw thrusters, -1 to 1']);
-    }
-  }
+  const commands = commandsFor(mission);
   const commandTable = document.createElement('table');
   commandTable.className = 'sensor-table';
   for (const [name, meaning] of commands) {

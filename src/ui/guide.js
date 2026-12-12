@@ -15,7 +15,7 @@ const element = (tag, className, text) => {
 };
 
 // `backticks` in the guide's text mark code and the names of things on screen.
-function prose(tag, text, className) {
+export function prose(tag, text, className) {
   const node = element(tag, className);
   text.split('`').forEach((part, i) => {
     if (part) node.append(i % 2 ? element('code', null, part) : document.createTextNode(part));

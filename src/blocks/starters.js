@@ -418,3 +418,54 @@ export const BLOCK_SOLUTION_M1 = program({
     ),
   ],
 });
+
+// ---------------------------------------------------------------------
+// Training drills (see sim/training.js). Each starter is one step short of
+// working; the answer beside it is what the drill's steps build.
+// ---------------------------------------------------------------------
+
+// A sum or a question with a socket left empty, for the player to fill.
+// An empty socket compiles to 0.
+const timesNothing = (a) => ({ type: 'math_arithmetic', fields: { OP: 'MULTIPLY' }, inputs: { A: { block: a } } });
+const nothingMoreThan = (b) => ({ type: 'logic_compare', fields: { OP: 'GT' }, inputs: { B: { block: b } } });
+const moreThan = (a, b) => ({ type: 'logic_compare', fields: { OP: 'GT' }, inputs: { A: { block: a }, B: { block: b } } });
+
+const fullOrOff = (question) => ifElse(question, [command('throttle', num(1))], [command('throttle', num(0))]);
+
+Object.assign(BLOCK_STARTERS, {
+  // Engine off.
+  'tr1-number': program({ tick: [command('throttle', num(0))] }),
+
+  // 0.14 - 0.2 x (nothing): a steady throttle that is too low.
+  'tr2-plug': program({ tick: [command('throttle', sub(num(0.14), timesNothing(num(0.2))))] }),
+
+  // Engine off; the player builds the decision.
+  'tr3-decide': program({ tick: [command('throttle', num(0))] }),
+
+  // Remembers the last altitude and never uses it.
+  'tr4-remember': program({
+    variables: ['last'],
+    setup: [setVar('last', sensor('altitude'))],
+    tick: [setVar('last', sensor('altitude')), fullOrOff(nothingMoreThan(num(0.025)))],
+  }),
+
+  // The TR-3 decision with a careless number.
+  'tr5-code': program({ tick: [fullOrOff(lessThan(sensor('velocity'), num(-3)))] }),
+});
+
+/** What each drill's steps build, for the tests. */
+export const TRAINING_SOLUTIONS = {
+  'tr1-number': program({ tick: [command('throttle', num(0.2))] }),
+  'tr2-plug': program({ tick: [command('throttle', sub(num(0.14), mul(num(0.2), sensor('velocity'))))] }),
+  'tr3-decide': program({ tick: [fullOrOff(lessThan(sensor('velocity'), num(-0.5)))] }),
+  'tr4-remember': program({
+    variables: ['last', 'fell'],
+    setup: [setVar('last', sensor('altitude'))],
+    tick: [
+      setVar('fell', sub(getVar('last'), sensor('altitude'))),
+      setVar('last', sensor('altitude')),
+      fullOrOff(moreThan(getVar('fell'), num(0.025))),
+    ],
+  }),
+  // TR-5 is answered in the code editor: the starter's text with -0.5 for -3.
+};

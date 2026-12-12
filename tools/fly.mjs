@@ -9,11 +9,12 @@ import { runFlight } from '../src/sim/sim.js';
 import { compileAndFly } from '../src/sim/sandbox.js';
 import { MISSIONS } from '../src/sim/missions.js';
 import { TRIALS, flyTrial } from '../src/sim/trials.js';
+import { TRAINING } from '../src/sim/training.js';
 
 const [id, file, flag, flagValue] = process.argv.slice(2);
-const mission = [...MISSIONS, ...TRIALS].find((m) => m.id === id || m.code === id);
+const mission = [...TRAINING, ...MISSIONS, ...TRIALS].find((m) => m.id === id || m.code === id);
 if (!mission) {
-  console.log('Known ids: ' + [...MISSIONS, ...TRIALS].map((m) => m.id).join(', '));
+  console.log('Known ids: ' + [...TRAINING, ...MISSIONS, ...TRIALS].map((m) => m.id).join(', '));
   process.exit(1);
 }
 

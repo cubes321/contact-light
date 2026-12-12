@@ -3,9 +3,10 @@
 import { EditorView, basicSetup } from 'codemirror';
 import { keymap } from '@codemirror/view';
 import { Prec } from '@codemirror/state';
-import { javascript } from '@codemirror/lang-javascript';
+import { javascript, javascriptLanguage } from '@codemirror/lang-javascript';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags as t } from '@lezer/highlight';
+import { commandsFor, constantsFor, readingsFor } from './reference.js';
 
 const theme = EditorView.theme(
   {
@@ -52,6 +53,48 @@ const highlight = HighlightStyle.define([
   { tag: [t.operator, t.punctuation], color: '#79c890' },
 ]);
 
+// Completions for the names only a flight program has. Type "sensors." and
+// the editor offers the readings fitted on the current mission, each with
+// what it means; likewise LANDER. and, inside the braces of a return, the
+// commands. They sit alongside the editor's own JavaScript completions.
+let completionMission = null;
+
+const option = (label, type, detail, info) => ({ label, type, detail, info });
+
+function landerCompletions(context) {
+  const mission = completionMission;
+  if (!mission) return null;
+
+  const member = context.matchBefore(/\b(sensors|LANDER)\.\w*$/);
+  if (member) {
+    const object = member.text.slice(0, member.text.indexOf('.'));
+    const options =
+      object === 'sensors'
+        ? readingsFor(mission).map(([name, meaning]) => option(name.replace('sensors.', ''), 'property', '', meaning))
+        : constantsFor(mission)
+            .filter(([name]) => name.startsWith('LANDER.'))
+            .map(([name, value, meaning]) => option(name.replace('LANDER.', ''), 'constant', value, meaning));
+    return { from: member.from + object.length + 1, options, validFor: /^\w*$/ };
+  }
+
+  const word = context.matchBefore(/\w+$/);
+  if (!word && !context.explicit) return null;
+  const from = word ? word.from : context.pos;
+  if (context.state.sliceDoc(from - 1, from) === '.') return null; // a property of something else
+  const globals = constantsFor(mission).filter(([name]) => !name.includes('.'));
+  return {
+    from,
+    validFor: /^\w*$/,
+    options: [
+      option('sensors', 'variable', '', 'this tick’s readings: type a dot after it for the list'),
+      option('LANDER', 'constant', '', 'fixed facts about the lander: type a dot after it for the list'),
+      ...globals.map(([name, value, meaning]) => option(name, 'constant', value, meaning)),
+      option('log', 'function', '(label, value)', 'writes a line to the flight log'),
+      ...commandsFor(mission).map(([name, meaning]) => option(name, 'property', 'command', meaning)),
+    ],
+  };
+}
+
 /**
  * @param parent    element to mount into
  * @param onChange  called with the full text after every edit
@@ -75,6 +118,7 @@ export function createEditor(parent, { onChange, onLaunch }) {
       ),
       basicSetup,
       javascript(),
+      javascriptLanguage.data.of({ autocomplete: landerCompletions }),
       theme,
       syntaxHighlighting(highlight),
       EditorView.updateListener.of((update) => {
@@ -87,6 +131,15 @@ export function createEditor(parent, { onChange, onLaunch }) {
     getText: () => view.state.doc.toString(),
     setText(text) {
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
+    },
+    /** Which mission the completions should describe. */
+    setMission(mission) {
+      completionMission = mission;
+    },
+    /** Put text in at the cursor (replacing any selection) and take focus. */
+    insert(text) {
+      view.dispatch(view.state.replaceSelection(text), { scrollIntoView: true, userEvent: 'input' });
+      view.focus();
     },
   };
 }

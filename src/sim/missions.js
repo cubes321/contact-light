@@ -2,6 +2,7 @@
 // sensors fitted, and a starter program that fails in an instructive way.
 
 import { TRIALS } from './trials.js';
+import { TRAINING } from './training.js';
 
 export const MISSIONS = [
   {
@@ -17,7 +18,7 @@ export const MISSIONS = [
       'FLIGHT: Good morning. The lander is holding at 100 metres over the pad and the tanks are generous. All you have to do is put it down at 2 m/s or slower.',
       'Your program is one function, tick(sensors). The guidance computer calls it 20 times a second and sets the engine to whatever throttle you return, from 0 (off) to 1 (full).',
       'The program in the computer right now waits until the last moment and then slams the engine on. Launch it and read the tapes. Then ask yourself: what if throttle depended on how fast we are falling, instead of being all or nothing?',
-      'New to this? The GUIDE button beside LAUNCH opens a short primer on building with blocks, and another on JavaScript.',
+      'New to this? The five TR tabs before this one are short training drills on building with blocks. The GUIDE button beside LAUNCH opens a primer on the blocks, and another on JavaScript.',
     ],
     sensorNotes: [
       ['sensors.altitude', 'metres above the surface'],
@@ -846,7 +847,8 @@ function tick(sensors) {
   },
 ];
 
-/** Look up a mission or a certification trial by id. */
+/** Look up a mission, a certification trial or a training drill by id. */
 export function missionById(id) {
-  return MISSIONS.find((m) => m.id === id) ?? TRIALS.find((t) => t.id === id) ?? MISSIONS[0];
+  const known = [...MISSIONS, ...TRIALS, ...TRAINING];
+  return known.find((m) => m.id === id) ?? MISSIONS[0];
 }

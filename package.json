@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test test/sim.test.mjs test/blocks.test.mjs test/trials.test.mjs test/noise-lag.test.mjs test/guide.test.mjs"
+    "test": "node --test test/sim.test.mjs test/blocks.test.mjs test/trials.test.mjs test/noise-lag.test.mjs test/guide.test.mjs test/training.test.mjs"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.2",
